@@ -49,7 +49,7 @@ def test_dagbag_tanpa_error_impor():
 
     bag = DagBag(dag_folder=str(ROOT / "dags"), include_examples=False)
     assert not bag.import_errors, bag.import_errors
-    dag = bag.get_dag("apbd_jatim_pipeline")
+    dag = bag.dags["apbd_jatim_pipeline"]  # bukan get_dag(): itu query DB metadata yang kosong di CI
     assert set(dag.task_ids) == set(TASKS)
     for up, down in EDGES:
         assert down in dag.get_task(up).downstream_task_ids
