@@ -35,9 +35,12 @@ new ResizeObserver(fit).observe(document.body); window.addEventListener('load', 
 
 # --------------------------------------------------------------------------------------- HERO
 def hero(kpis: list[dict], judul: str, subjudul: str) -> None:
-    cards = "".join(f"""<div class="kpi"><div class="kl">{k['label']}</div>
+    cards = "".join(
+        f"""<div class="kpi"><div class="kl">{k['label']}</div>
 <div class="kv"><span class="num" data-v="{k['value']}" data-d="{k.get('dec', 0)}">{k['value']:.{k.get('dec', 0)}f}</span><small>{k.get('suffix', '')}</small></div>
-<div class="kn">{k.get('note', '')}</div></div>""" for k in kpis)
+<div class="kn">{k.get('note', '')}</div></div>"""
+        for k in kpis
+    )
     words = "".join(f'<span class="w"><span class="wi">{w}</span></span> ' for w in judul.split())
     html = f"""<div class="hero">
 <svg class="blobs" viewBox="0 0 1200 360" preserveAspectRatio="xMidYMid slice">

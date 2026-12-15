@@ -50,6 +50,8 @@ def test_banyuwangi_2018_pembiayaan_wajar(con):
 
 def test_hasil_analitik_dapat_ditelusuri(con):
     # rekomendasi mengacu ke pemda yang ada di dimensi, dan klaster konsisten dengan fakta
-    bad = con.execute("""SELECT COUNT(*) FROM fact_rekomendasi r JOIN dim_pemda p USING (pemda_key)
-                         WHERE r.cluster <> p.cluster_id""").fetchone()[0]
+    bad = con.execute(
+        """SELECT COUNT(*) FROM fact_rekomendasi r JOIN dim_pemda p USING (pemda_key)
+                         WHERE r.cluster <> p.cluster_id"""
+    ).fetchone()[0]
     assert bad == 0 and con.execute("SELECT COUNT(*) FROM fact_rekomendasi").fetchone()[0] == 38
