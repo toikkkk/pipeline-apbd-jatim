@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+lake/
+warehouse/
+models/
+logs/
+reports/dq_results.json
+.streamlit/secrets.toml

@@ -1,0 +1,67 @@
+name: CI-CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lint-test:
+    name: Lint dan test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - run: pip install -r requirements-dev.txt
+      - run: black --check .
+      - run: flake8
+      # unit test + data quality test (menjalankan pipeline penuh pada data sumber) + test struktur DAG
+      - run: pytest --junitxml=pytest-report.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pytest-report
+          path: pytest-report.xml
+
+  docker:
+    name: Validasi Docker dan DAG di image Airflow
+    needs: lint-test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cp .env.example .env && docker compose config -q
+      - run: docker build -t apbd-jatim-airflow:ci .
+      # DagBag penuh butuh Airflow sungguhan, jadi dijalankan di dalam image
+      - run: >
+          docker run --rm -e PROJECT_ROOT=/opt/project -e PYTHONPATH=/opt/project
+          -v "$PWD:/opt/project" -w /opt/project apbd-jatim-airflow:ci
+          bash -c "pip install -q pytest && pytest tests/dags -v"
+
+  publish-image:
+    name: Publikasi image (hanya main)
+    needs: docker
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - run: |
+          IMG=ghcr.io/${GITHUB_REPOSITORY,,}/airflow
+          docker build -t "$IMG:${GITHUB_SHA::7}" -t "$IMG:latest" .
+          docker push "$IMG:${GITHUB_SHA::7}"
+          docker push "$IMG:latest"

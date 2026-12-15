@@ -1,0 +1,10 @@
+[flake8]
+max-line-length = 120
+extend-ignore = E203,W503
+exclude = .git,.venv,__pycache__,lake,warehouse,models,logs,notebooks
+per-file-ignores =
+    src/validation/dq_checks.py:E501
+    tests/*:E501
+    dashboard/*:E501
+    scripts/build_report.py:E501
+    scripts/make_report_assets.py:E501,E402,E731

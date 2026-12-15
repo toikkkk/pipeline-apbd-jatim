@@ -1,0 +1,8 @@
+.venv
+.git
+__pycache__
+.pytest_cache
+lake
+warehouse
+logs
+laporan

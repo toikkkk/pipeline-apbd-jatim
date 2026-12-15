@@ -1,0 +1,81 @@
+# Deployment reprodusibel: Airflow (LocalExecutor) + Postgres (metadata) + dashboard Streamlit.
+# Bukan konfigurasi produksi (satu mesin, tanpa HA). Jalankan: docker compose up airflow-init && docker compose up -d
+x-airflow-common: &airflow-common
+  build: .
+  image: apbd-jatim-airflow:latest
+  user: "${AIRFLOW_UID:-50000}:0"
+  environment: &airflow-env
+    AIRFLOW__CORE__EXECUTOR: LocalExecutor
+    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:${POSTGRES_PASSWORD:-airflow}@postgres/airflow
+    AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+    AIRFLOW__CORE__FERNET_KEY: ${FERNET_KEY:-}
+    PROJECT_ROOT: /opt/project
+    PYTHONPATH: /opt/project
+    # File biner dipisah dari yang dibuat di host: versi duckdb/scikit-learn image ≠ venv lokal (format tidak kompatibel)
+    WAREHOUSE_PATH: /opt/project/warehouse/apbd_airflow.duckdb
+    MODEL_PATH: /opt/project/models/ml_models_airflow.pkl
+    ALERT_WEBHOOK_URL: ${ALERT_WEBHOOK_URL:-}
+  volumes:
+    - ./:/opt/project # kode + data sumber; lake/, warehouse/, models/, logs/ tertulis di sini
+    - ./dags:/opt/airflow/dags
+  depends_on:
+    postgres:
+      condition: service_healthy
+
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: airflow
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-airflow}
+      POSTGRES_DB: airflow
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "airflow"]
+      interval: 10s
+      retries: 5
+
+  airflow-init:
+    <<: *airflow-common
+    entrypoint: /bin/bash
+    command:
+      - -c
+      - |
+        airflow db migrate &&
+        airflow users create --username "$${_AIRFLOW_WWW_USER_USERNAME}" \
+          --password "$${_AIRFLOW_WWW_USER_PASSWORD}" \
+          --firstname Admin --lastname User --role Admin --email admin@example.com
+    environment:
+      <<: *airflow-env
+      _AIRFLOW_WWW_USER_USERNAME: ${AIRFLOW_ADMIN_USER:-admin}
+      _AIRFLOW_WWW_USER_PASSWORD: ${AIRFLOW_ADMIN_PASSWORD:-admin}
+
+  airflow-webserver:
+    <<: *airflow-common
+    command: webserver
+    ports:
+      - "${AIRFLOW_PORT:-8080}:8080"
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://localhost:8080/health"]
+      interval: 30s
+      retries: 5
+
+  airflow-scheduler:
+    <<: *airflow-common
+    command: scheduler
+
+  dashboard:
+    build:
+      context: .
+      dockerfile: Dockerfile.dashboard
+    image: apbd-jatim-dashboard:latest
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./:/app:ro
+    environment:
+      PROJECT_ROOT: /app
+
+volumes:
+  pg-data:

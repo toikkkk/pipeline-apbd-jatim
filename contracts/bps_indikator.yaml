@@ -1,0 +1,15 @@
+# Kontrak data: indikator sosial-ekonomi BPS Jawa Timur per kab/kota-tahun
+name: bps_indikator
+key: [nama_pemda, tahun]
+max_quarantine_ratio: 0.05
+expected_entities: {column: nama_pemda, count: 38}
+
+columns:
+  nama_pemda:      {dtype: str,   required: true}
+  tahun:           {dtype: int,   required: true, min: 2013, max: 2018}
+  ipm:             {dtype: float, required: true, min: 40, max: 100}
+  tpt:             {dtype: float, required: true, min: 0, max: 30}
+  kemiskinan_pct:  {dtype: float, required: true, min: 0, max: 60}
+  pdrb_per_kapita: {dtype: float, required: true, min: 1000, max: 1000000}   # ribu Rp
+
+checks: []

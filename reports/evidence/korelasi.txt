@@ -1,0 +1,7 @@
+                         ipm  kemiskinan_pct
+rasio_pegawai_pct     -0.313           0.235
+rasio_modal_pct        0.086          -0.159
+rasio_barang_jasa_pct  0.582          -0.573
+rasio_bansos_pct      -0.027          -0.010
+rasio_hibah_pct        0.003           0.012
+rasio_bantuan_keu_pct -0.368           0.460

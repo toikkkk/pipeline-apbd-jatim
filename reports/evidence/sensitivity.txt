@@ -1,0 +1,10 @@
+                                                eksperimen   n     r2   mae  r2_baseline_rata2
+                A  ΔIPM ~ rasio(t) + konteks [model utama] 190  0.064 0.097             -0.005
+                      A0 ΔIPM ~ konteks saja (tanpa rasio) 190  0.071 0.096             -0.005
+            B  ΔIPM ~ rasio(t-1) + konteks [efek tertunda] 152  0.086 0.093              0.027
+                            B0 ΔIPM ~ konteks saja (2015+) 152  0.081 0.093              0.027
+                C  ΔIPM ~ rasio(t-1) + konteks + ΔIPM(t-1) 152  0.103 0.091              0.027
+                             C0 ΔIPM ~ konteks + ΔIPM(t-1) 152  0.088 0.092              0.027
+                       D  Δkemiskinan ~ rasio(t) + konteks 190 -0.350 0.225             -0.125
+                             D0 Δkemiskinan ~ konteks saja 190 -0.279 0.220             -0.125
+E  ΔIPM ~ rasio(t) + konteks [model global, tanpa klaster] 190  0.054 0.098             -0.053

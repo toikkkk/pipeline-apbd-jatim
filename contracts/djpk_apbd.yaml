@@ -1,0 +1,41 @@
+# Kontrak data: realisasi APBD kab/kota Jawa Timur (sumber DJPK Kemenkeu)
+# Satuan nilai: Rupiah (konversi ke miliar dilakukan di tahap transformasi)
+name: djpk_apbd
+key: [nama_pemda, tahun]
+max_quarantine_ratio: 0.05      # >5% baris dikarantina => pipeline berhenti (fatal)
+expected_entities: {column: nama_pemda, count: 38}
+
+columns:
+  nama_pemda:          {dtype: str,   required: true}
+  tahun:               {dtype: int,   required: true, min: 2013, max: 2018}
+  pendapatan_total_rp: {dtype: float, required: true, min: 10000000000, max: 50000000000000}
+  belanja_total_rp:    {dtype: float, required: true, min: 10000000000, max: 50000000000000}
+  blj_tdk_langsung_rp: {dtype: float, required: true, min: 0}
+  blj_pegawai_rp:      {dtype: float, required: true, min: 0}
+  blj_hibah_rp:        {dtype: float, required: true, min: 0}
+  blj_bansos_rp:       {dtype: float, required: true, min: 0}
+  blj_bagi_hasil_rp:   {dtype: float, required: true, min: 0}
+  blj_bantuan_keu_rp:  {dtype: float, required: true, min: 0}
+  blj_tdk_terduga_rp:  {dtype: float, required: true, min: 0}
+  blj_langsung_rp:     {dtype: float, required: true, min: 0}
+  blj_barang_jasa_rp:  {dtype: float, required: true, min: 0}
+  blj_modal_rp:        {dtype: float, required: true, min: 0}
+  pembiayaan_rp:       {dtype: float, required: false}
+
+checks:
+  # Nilai pembiayaan yang tidak masuk akal (mis. salah parse -17.890.035 miliar) tidak
+  # menggugurkan baris: nilainya dikosongkan (nullify) lalu diimputasi di tahap klaster.
+  - name: pembiayaan_wajar
+    expr: "isna(pembiayaan_rp) | (abs(pembiayaan_rp) <= belanja_total_rp)"
+    on_violation: nullify
+    column: pembiayaan_rp
+  - name: komponen_tidak_melebihi_total
+    expr: "(blj_pegawai_rp + blj_modal_rp + blj_barang_jasa_rp) <= belanja_total_rp * 1.001"
+    on_violation: quarantine
+  - name: pendapatan_belanja_sebanding
+    expr: "(belanja_total_rp <= pendapatan_total_rp * 3) & (pendapatan_total_rp <= belanja_total_rp * 3)"
+    on_violation: quarantine
+  # Peringatan saja (diketahui: selisih 6-9% pada beberapa kota tahun 2018)
+  - name: tdk_langsung_plus_langsung_sama_total
+    expr: "abs(blj_tdk_langsung_rp + blj_langsung_rp - belanja_total_rp) / belanja_total_rp <= 0.05"
+    on_violation: warn

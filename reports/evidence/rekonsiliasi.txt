@@ -1,0 +1,10 @@
+baris dibandingkan: 228
+pendapatan_total   baris selisih>0.05:   7  tahun=[2018]  maks=265.617
+belanja_total      baris selisih>0.05:  11  tahun=[2018]  maks=111.146
+blj_pegawai        baris selisih>0.05:   0  tahun=[]  maks=0.005
+blj_modal          baris selisih>0.05:   0  tahun=[]  maks=0.005
+blj_barang_jasa    baris selisih>0.05:   0  tahun=[]  maks=0.005
+pembiayaan         baris selisih>0.05:   9  tahun=[2018]  maks=17889856.693
+ipm                baris selisih>0.05:   0  tahun=[]  maks=0.000
+kemiskinan_pct     baris selisih>0.05:   0  tahun=[]  maks=0.000
+pembiayaan Banyuwangi 2018: baru=-178.9  lama=-17890035.6

@@ -1,0 +1,12 @@
+============================= test session starts =============================
+collected 48 items
+
+tests\dags\test_dag.py ...s                                              [  8%]
+tests\data_quality\test_failure_scenarios.py ...                         [ 14%]
+tests\data_quality\test_idempotency.py .                                 [ 16%]
+tests\data_quality\test_warehouse_dq.py ....................             [ 58%]
+tests\unit\test_modeling_alerts.py .....                                 [ 68%]
+tests\unit\test_transform_ingestion.py .......                           [ 83%]
+tests\unit\test_validator.py ........                                    [100%]
+
+======================= 47 passed, 1 skipped in 52.33s ========================

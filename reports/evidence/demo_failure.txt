@@ -1,0 +1,47 @@
+Folder kerja sementara: C:\Users\thori\AppData\Local\Temp\demo_failure_eg48xgzp
+
+== 1. Skenario lunak: nilai pembiayaan tidak masuk akal (Banyuwangi 2018 = -17.890.035 miliar) ==
+   01:20:37 INFO --- task: transform
+   01:20:37 INFO     selesai: {'rows': 228, 'cols': 32, 'pembiayaan_null': 1}
+   01:20:37 INFO --- task: cluster
+   01:20:37 INFO     selesai: {'k': 2, 'silhouette': 0.379, 'imputed': 1}
+   01:20:37 INFO --- task: load_warehouse
+   01:20:37 INFO     selesai: {'fact_apbd': 228, 'fact_belanja_komponen': 1368, 'quarantine': 1}
+   01:20:37 INFO --- task: dq_checks
+   01:20:37 INFO     selesai: {'passed': 16, 'total': 16, 'failed': {}}
+   01:20:37 INFO --- task: train_models
+   01:20:43 INFO     selesai: {'n_train': 190, 'r2_rf': 0.064, 'mae_rf': 0.097, 'mae_baseline': 0.097}
+   01:20:43 INFO --- task: recommend
+   01:20:44 INFO     selesai: {'n_pemda': 38, 'gain_rata2': 0.045, 'gain_maks': 0.158, 'metrics': True, 'rekomendasi': 38}
+   01:20:44 INFO --- task: export
+   01:20:44 INFO     selesai: {'rows': 228, 'file': 'data/sample/analytic_apbd_jatim.csv'}
+   exit code = 0 (pipeline tetap lanjut)
+   audit_quarantine: [('Kab. Banyuwangi', 2018, 'nullified', 'pembiayaan_wajar:pembiayaan_rp')]
+   hasil imputasi  : [(179.902, True)]
+
+== 2. Skenario keras: schema drift (kolom 'ipm' pada sumber BPS berganti nama) ==
+   01:20:46 INFO --- task: ingest_djpk
+   01:20:46 INFO     selesai: {'rows': 228, 'years': [2013, 2014, 2015, 2016, 2017, 2018], 'watermark': 2018}
+   01:20:46 INFO --- task: ingest_bps
+   01:20:46 ERROR ALERT task=ingest_bps run=manual__20261214T182046_2ef56a ValueError: Kolom sumber BPS hilang: ['ipm']
+   exit code = 1 (pipeline berhenti)
+   alert terakhir  : {'ts': '2026-12-14T18:20:46+00:00', 'task': 'ingest_bps', 'error_type': 'ValueError', 'message': "Kolom sumber BPS hilang: ['ipm']"}
+
+== 3. Pemulihan: sumber diperbaiki, jalankan ulang dari task yang gagal ==
+   01:20:49 INFO --- task: transform
+   01:20:49 INFO     selesai: {'rows': 228, 'cols': 32, 'pembiayaan_null': 0}
+   01:20:49 INFO --- task: cluster
+   01:20:49 INFO     selesai: {'k': 2, 'silhouette': 0.379, 'imputed': 0}
+   01:20:49 INFO --- task: load_warehouse
+   01:20:50 INFO     selesai: {'fact_apbd': 228, 'fact_belanja_komponen': 1368, 'quarantine': 0}
+   01:20:50 INFO --- task: dq_checks
+   01:20:50 INFO     selesai: {'passed': 16, 'total': 16, 'failed': {}}
+   01:20:50 INFO --- task: train_models
+   01:20:55 INFO     selesai: {'n_train': 190, 'r2_rf': 0.064, 'mae_rf': 0.097, 'mae_baseline': 0.097}
+   01:20:55 INFO --- task: recommend
+   01:20:56 INFO     selesai: {'n_pemda': 38, 'gain_rata2': 0.045, 'gain_maks': 0.158, 'metrics': True, 'rekomendasi': 38}
+   01:20:56 INFO --- task: export
+   01:20:56 INFO     selesai: {'rows': 228, 'file': 'data/sample/analytic_apbd_jatim.csv'}
+   exit code = 0
+   fact_apbd       : [(228,)] baris (tanpa duplikasi)
+   audit_quarantine: [(0,)] (bersih setelah sumber benar)

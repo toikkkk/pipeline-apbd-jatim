@@ -1,0 +1,34 @@
+01:25:16 INFO === run manual__20261214T182516_a61ade: ingest_djpk -> ingest_bps -> validate_djpk -> validate_bps -> transform -> cluster -> load_warehouse -> dq_checks -> train_models -> recommend -> export ===
+01:25:16 INFO --- task: ingest_djpk
+01:25:16 INFO djpk: 228 baris, tahun [2013, 2014, 2015, 2016, 2017, 2018]
+01:25:16 INFO     selesai: {'rows': 228, 'years': [2013, 2014, 2015, 2016, 2017, 2018], 'watermark': 2018}
+01:25:16 INFO --- task: ingest_bps
+01:25:16 INFO bps: 228 baris, tahun [2013, 2014, 2015, 2016, 2017, 2018]
+01:25:16 INFO     selesai: {'rows': 228, 'years': [2013, 2014, 2015, 2016, 2017, 2018], 'watermark': 2018}
+01:25:16 INFO --- task: validate_djpk
+01:25:16 INFO djpk_apbd: valid=228 karantina=0 (ditolak=0, dikosongkan=0) peringatan=0
+01:25:16 INFO     selesai: {'valid': 228, 'quarantine': 0}
+01:25:16 INFO --- task: validate_bps
+01:25:16 INFO bps_indikator: valid=228 karantina=0 (ditolak=0, dikosongkan=0) peringatan=0
+01:25:16 INFO     selesai: {'valid': 228, 'quarantine': 0}
+01:25:16 INFO --- task: transform
+01:25:16 INFO transform: 228 baris x 32 kolom
+01:25:16 INFO     selesai: {'rows': 228, 'cols': 32, 'pembiayaan_null': 0}
+01:25:16 INFO --- task: cluster
+01:25:17 INFO klaster: K=2 silhouette=0.379
+01:25:17 INFO     selesai: {'k': 2, 'silhouette': 0.379, 'imputed': 0}
+01:25:17 INFO --- task: load_warehouse
+01:25:17 INFO warehouse: fact_apbd=228 fact_belanja_komponen=1368 quarantine=0
+01:25:17 INFO     selesai: {'fact_apbd': 228, 'fact_belanja_komponen': 1368, 'quarantine': 0}
+01:25:17 INFO --- task: dq_checks
+01:25:17 INFO DQ: 16/16 lulus
+01:25:17 INFO     selesai: {'passed': 16, 'total': 16, 'failed': {}}
+01:25:17 INFO --- task: train_models
+01:25:23 INFO RF klaster R2=0.064 | baseline R2=-0.005
+01:25:23 INFO     selesai: {'n_train': 190, 'r2_rf': 0.064, 'mae_rf': 0.097, 'mae_baseline': 0.097}
+01:25:23 INFO --- task: recommend
+01:25:23 INFO rekomendasi: 38 pemda, rata2 gain=0.045
+01:25:23 INFO     selesai: {'n_pemda': 38, 'gain_rata2': 0.045, 'gain_maks': 0.158, 'metrics': True, 'rekomendasi': 38}
+01:25:23 INFO --- task: export
+01:25:23 INFO export: 228 baris -> C:\Users\thori\Downloads\Semester 5\Data processing workblow\project\data\sample\analytic_apbd_jatim.csv
+01:25:23 INFO     selesai: {'rows': 228, 'file': 'data/sample/analytic_apbd_jatim.csv'}
